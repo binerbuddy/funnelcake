@@ -1,0 +1,46 @@
+<div class="sidebar">
+  <header class="header">
+    <h1>Funnelcake</h1>
+    @if (auth.isAuthenticated()) {
+      <div class="user-email">{{ auth.userEmail() }}</div>
+    }
+  </header>
+
+  <main class="content">
+    @if (auth.isLoading()) {
+      <div class="loading">
+        <div class="spinner"></div>
+        <span>Loading...</span>
+      </div>
+    } @else if (!auth.isAuthenticated()) {
+      <div class="auth-section">
+        <p class="auth-message">
+          Connect your Google account to sync tasks and calendar.
+        </p>
+        @if (auth.authError()) {
+          <div class="error">{{ auth.authError() }}</div>
+        }
+        <button class="btn-primary" (click)="onLogin()">
+          Sign in with Google
+        </button>
+      </div>
+    } @else {
+      <div class="authenticated-content">
+        <div class="status-badge">
+          Connected to Google
+        </div>
+
+        <div class="section">
+          <h2>Warehouse</h2>
+          <p class="placeholder">
+            Your tasks will appear here once Phase 2 is implemented.
+          </p>
+        </div>
+
+        <button class="btn-secondary" (click)="onLogout()">
+          Sign out
+        </button>
+      </div>
+    }
+  </main>
+</div>

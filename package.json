@@ -1,0 +1,54 @@
+{
+  "name": "funnelcake",
+  "version": "0.1.0",
+  "description": "Funnel method task management for Google Calendar",
+  "scripts": {
+    "ng": "ng",
+    "start": "ng serve",
+    "build": "run-s build:angular build:extension",
+    "build:angular": "ng build",
+    "build:extension": "run-p build:background build:content",
+    "build:background": "esbuild src/background/service-worker.ts --bundle --outfile=dist/funnelcake/browser/background/service-worker.js --format=esm --target=es2022",
+    "build:content": "esbuild src/content/content-script.ts --bundle --outfile=dist/funnelcake/browser/content/content-script.js --format=iife --target=es2022",
+    "watch": "run-p watch:angular watch:extension",
+    "watch:angular": "ng build --watch --configuration development",
+    "watch:extension": "run-p watch:background watch:content",
+    "watch:background": "esbuild src/background/service-worker.ts --bundle --outfile=dist/funnelcake/browser/background/service-worker.js --format=esm --target=es2022 --watch",
+    "watch:content": "esbuild src/content/content-script.ts --bundle --outfile=dist/funnelcake/browser/content/content-script.js --format=iife --target=es2022 --watch",
+    "dev": "run-p watch",
+    "test": "ng test"
+  },
+  "prettier": {
+    "printWidth": 100,
+    "singleQuote": true,
+    "overrides": [
+      {
+        "files": "*.html",
+        "options": {
+          "parser": "angular"
+        }
+      }
+    ]
+  },
+  "private": true,
+  "packageManager": "npm@11.6.2",
+  "dependencies": {
+    "@angular/common": "^21.0.0",
+    "@angular/compiler": "^21.0.0",
+    "@angular/core": "^21.0.0",
+    "@angular/forms": "^21.0.0",
+    "@angular/platform-browser": "^21.0.0",
+    "@angular/router": "^21.0.0",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^21.0.4",
+    "@angular/cli": "^21.0.4",
+    "@angular/compiler-cli": "^21.0.0",
+    "chrome-types": "^0.1.403",
+    "esbuild": "^0.27.2",
+    "npm-run-all2": "^8.0.4",
+    "typescript": "~5.9.2"
+  }
+}
