@@ -1,9 +1,10 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { AuthService } from './services/auth.service';
+import { WarehouseComponent } from './components/warehouse/warehouse.component';
 
 @Component({
   selector: 'app-root',
-  imports: [],
+  imports: [WarehouseComponent],
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })

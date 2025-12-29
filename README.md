@@ -132,8 +132,19 @@ funnelcake/
 - Sidebar injection into Google Calendar
 - Basic Angular UI with login/logout
 
-**Next: Phase 2**
-- Google Tasks integration
-- Warehouse task list display
+**Phase 2: Complete**
+- Google Tasks API integration
+- Automatic "Funnel Warehouse" task list creation
+- Task display with cards (title, notes preview, due date)
+- Quick-add task input
+- Mark tasks as complete
+- Delete tasks
+- Refresh button to sync with Google Tasks
+- Funnel metadata storage in task notes (JSON format)
+
+**Next: Phase 3**
+- Category management (create, edit, delete categories)
+- Drag-and-drop tasks into categories
+- Category colors and filtering
 
 See `FunnelcakePlan.md` for the full implementation roadmap.

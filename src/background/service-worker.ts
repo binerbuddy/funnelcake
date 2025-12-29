@@ -161,14 +161,18 @@ async function apiRequest(url: string, options: RequestInit = {}): Promise<unkno
       throw new Error(`API request failed: ${retryResponse.statusText}`);
     }
 
-    return retryResponse.json();
+    // Handle empty responses (e.g., DELETE)
+    const retryText = await retryResponse.text();
+    return retryText ? JSON.parse(retryText) : null;
   }
 
   if (!response.ok) {
     throw new Error(`API request failed: ${response.statusText}`);
   }
 
-  return response.json();
+  // Handle empty responses (e.g., DELETE)
+  const text = await response.text();
+  return text ? JSON.parse(text) : null;
 }
 
 // Log when service worker starts

@@ -26,18 +26,9 @@
       </div>
     } @else {
       <div class="authenticated-content">
-        <div class="status-badge">
-          Connected to Google
-        </div>
+        <app-warehouse />
 
-        <div class="section">
-          <h2>Warehouse</h2>
-          <p class="placeholder">
-            Your tasks will appear here once Phase 2 is implemented.
-          </p>
-        </div>
-
-        <button class="btn-secondary" (click)="onLogout()">
+        <button class="btn-secondary signout-btn" (click)="onLogout()">
           Sign out
         </button>
       </div>
