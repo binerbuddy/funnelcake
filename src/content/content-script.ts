@@ -30,14 +30,19 @@ async function injectSidebar(): Promise<void> {
 
   await waitForCalendar();
 
-  // Create sidebar container
+  // Create sidebar container using DOM APIs (innerHTML blocked by Trusted Types)
   const sidebar = document.createElement('div');
   sidebar.id = SIDEBAR_ID;
-  sidebar.innerHTML = `
-    <div id="funnelcake-root">
-      <div class="funnelcake-loading">Loading Funnelcake...</div>
-    </div>
-  `;
+
+  const root = document.createElement('div');
+  root.id = 'funnelcake-root';
+
+  const loading = document.createElement('div');
+  loading.className = 'funnelcake-loading';
+  loading.textContent = 'Loading Funnelcake...';
+
+  root.appendChild(loading);
+  sidebar.appendChild(root);
 
   // Add styles
   const styles = document.createElement('style');
@@ -184,16 +189,26 @@ async function loadAngularApp(): Promise<void> {
     console.error('Failed to load Angular app:', error);
     const root = document.getElementById('funnelcake-root');
     if (root) {
-      root.innerHTML = `
-        <div class="funnelcake-header">
-          <h1>Funnelcake</h1>
-        </div>
-        <div class="funnelcake-content">
-          <div class="funnelcake-status" style="background: #fce8e6; color: #c5221f;">
-            Failed to load app. Please reload the page.
-          </div>
-        </div>
-      `;
+      // Use DOM APIs instead of innerHTML (Trusted Types)
+      root.textContent = '';
+
+      const header = document.createElement('div');
+      header.className = 'funnelcake-header';
+      const h1 = document.createElement('h1');
+      h1.textContent = 'Funnelcake';
+      header.appendChild(h1);
+
+      const content = document.createElement('div');
+      content.className = 'funnelcake-content';
+      const status = document.createElement('div');
+      status.className = 'funnelcake-status';
+      status.style.background = '#fce8e6';
+      status.style.color = '#c5221f';
+      status.textContent = 'Failed to load app. Please reload the page.';
+      content.appendChild(status);
+
+      root.appendChild(header);
+      root.appendChild(content);
     }
   }
 }
@@ -209,23 +224,62 @@ function loadScript(src: string): Promise<void> {
   });
 }
 
-// Helper function to send messages to background script
-export async function sendMessage<T>(message: unknown): Promise<T> {
-  return new Promise((resolve, reject) => {
-    chrome.runtime.sendMessage(message, (response) => {
-      if (chrome.runtime.lastError) {
-        reject(new Error(chrome.runtime.lastError.message));
-      } else if (response.success) {
-        resolve(response.data as T);
-      } else {
-        reject(new Error(response.error));
-      }
-    });
-  });
+// Bridge between page context (Angular) and extension context (Chrome APIs)
+// The Angular app uses postMessage, we relay to chrome.runtime
+
+interface BridgeMessage {
+  type: 'FUNNELCAKE_REQUEST';
+  id: string;
+  payload: unknown;
 }
 
-// Make sendMessage available globally for the Angular app
-(window as unknown as Record<string, unknown>)['funnelcakeSendMessage'] = sendMessage;
+interface BridgeResponse {
+  type: 'FUNNELCAKE_RESPONSE';
+  id: string;
+  success: boolean;
+  data?: unknown;
+  error?: string;
+}
+
+// Listen for messages from the page (Angular app)
+window.addEventListener('message', async (event) => {
+  // Only accept messages from the same window
+  if (event.source !== window) return;
+
+  const message = event.data as BridgeMessage;
+  if (message?.type !== 'FUNNELCAKE_REQUEST') return;
+
+  try {
+    // Forward to background script via chrome.runtime
+    const response = await new Promise<{ success: boolean; data?: unknown; error?: string }>((resolve, reject) => {
+      chrome.runtime.sendMessage(message.payload, (resp) => {
+        if (chrome.runtime.lastError) {
+          reject(new Error(chrome.runtime.lastError.message));
+        } else {
+          resolve(resp);
+        }
+      });
+    });
+
+    // Send response back to page
+    const bridgeResponse: BridgeResponse = {
+      type: 'FUNNELCAKE_RESPONSE',
+      id: message.id,
+      success: response.success,
+      data: response.data,
+      error: response.error,
+    };
+    window.postMessage(bridgeResponse, '*');
+  } catch (error) {
+    const bridgeResponse: BridgeResponse = {
+      type: 'FUNNELCAKE_RESPONSE',
+      id: message.id,
+      success: false,
+      error: error instanceof Error ? error.message : 'Unknown error',
+    };
+    window.postMessage(bridgeResponse, '*');
+  }
+});
 
 // Initialize
 console.log('Funnelcake content script loaded');

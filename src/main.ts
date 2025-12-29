@@ -6,8 +6,11 @@ import { App } from './app/app';
 const funnelcakeRoot = document.getElementById('funnelcake-root');
 
 if (funnelcakeRoot) {
-  // Create app-root element inside the funnelcake container
-  funnelcakeRoot.innerHTML = '<app-root></app-root>';
+  // Create app-root element inside the funnelcake container using DOM APIs
+  // (innerHTML is blocked by Trusted Types on Google Calendar)
+  funnelcakeRoot.textContent = '';
+  const appRoot = document.createElement('app-root');
+  funnelcakeRoot.appendChild(appRoot);
 }
 
 bootstrapApplication(App, appConfig)

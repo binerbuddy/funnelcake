@@ -5,7 +5,13 @@ export interface AuthState {
   userEmail: string | null;
 }
 
-type SendMessageFn = <T>(message: unknown) => Promise<T>;
+interface BridgeResponse {
+  type: 'FUNNELCAKE_RESPONSE';
+  id: string;
+  success: boolean;
+  data?: unknown;
+  error?: string;
+}
 
 @Injectable({
   providedIn: 'root',
@@ -18,18 +24,61 @@ export class AuthService {
 
   private readonly loading = signal(false);
   private readonly error = signal<string | null>(null);
+  private readonly pendingRequests = new Map<string, {
+    resolve: (value: unknown) => void;
+    reject: (error: Error) => void;
+  }>();
 
   readonly isAuthenticated = computed(() => !!this.authState().token);
   readonly userEmail = computed(() => this.authState().userEmail);
   readonly isLoading = computed(() => this.loading());
   readonly authError = computed(() => this.error());
 
-  private get sendMessage(): SendMessageFn {
-    const fn = (window as unknown as Record<string, unknown>)['funnelcakeSendMessage'];
-    if (!fn) {
-      throw new Error('Extension messaging not available');
-    }
-    return fn as SendMessageFn;
+  constructor() {
+    // Listen for responses from the content script
+    window.addEventListener('message', (event) => {
+      if (event.source !== window) return;
+
+      const response = event.data as BridgeResponse;
+      if (response?.type !== 'FUNNELCAKE_RESPONSE') return;
+
+      const pending = this.pendingRequests.get(response.id);
+      if (!pending) return;
+
+      this.pendingRequests.delete(response.id);
+
+      if (response.success) {
+        pending.resolve(response.data);
+      } else {
+        pending.reject(new Error(response.error || 'Request failed'));
+      }
+    });
+  }
+
+  private sendMessage<T>(payload: unknown): Promise<T> {
+    return new Promise((resolve, reject) => {
+      const id = crypto.randomUUID();
+
+      this.pendingRequests.set(id, {
+        resolve: resolve as (value: unknown) => void,
+        reject,
+      });
+
+      // Send message to content script via postMessage
+      window.postMessage({
+        type: 'FUNNELCAKE_REQUEST',
+        id,
+        payload,
+      }, '*');
+
+      // Timeout after 30 seconds
+      setTimeout(() => {
+        if (this.pendingRequests.has(id)) {
+          this.pendingRequests.delete(id);
+          reject(new Error('Request timed out'));
+        }
+      }, 30000);
+    });
   }
 
   async initialize(): Promise<void> {

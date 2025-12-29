@@ -3,47 +3,52 @@
   "name": "Funnelcake",
   "version": "0.1.0",
   "description": "Funnel method task management for Google Calendar",
-
   "permissions": [
     "identity",
     "storage"
   ],
-
   "host_permissions": [
     "https://calendar.google.com/*",
     "https://www.googleapis.com/*",
     "https://tasks.googleapis.com/*"
   ],
-
   "background": {
     "service_worker": "background/service-worker.js",
     "type": "module"
   },
-
   "content_scripts": [
     {
-      "matches": ["https://calendar.google.com/*"],
-      "js": ["content/content-script.js"],
+      "matches": [
+        "https://calendar.google.com/*"
+      ],
+      "js": [
+        "content/content-script.js"
+      ],
       "run_at": "document_idle"
     }
   ],
-
   "web_accessible_resources": [
     {
-      "resources": ["main.js", "polyfills.js", "styles.css", "*.js", "*.css"],
-      "matches": ["https://calendar.google.com/*"]
+      "resources": [
+        "main.js",
+        "polyfills.js",
+        "styles.css",
+        "*.js",
+        "*.css"
+      ],
+      "matches": [
+        "https://calendar.google.com/*"
+      ]
     }
   ],
-
   "oauth2": {
-    "client_id": "YOUR_CLIENT_ID.apps.googleusercontent.com",
+    "client_id": "832818977514-ul5e1cf8omb6u6defbrkf2oushrse039.apps.googleusercontent.com",
     "scopes": [
       "https://www.googleapis.com/auth/tasks",
       "https://www.googleapis.com/auth/calendar.events",
       "https://www.googleapis.com/auth/userinfo.email"
     ]
   },
-
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
